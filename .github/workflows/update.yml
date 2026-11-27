@@ -7,6 +7,10 @@ on:
       # https://blog.healthchecks.io/2022/09/schedule-cron-job-the-funky-way/
       # In case you want to know how that cron job works to get the first Monday of each month.
 
+concurrency:
+  group: ${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
 jobs:
   update:
     name: Check for updates
@@ -27,12 +31,12 @@ jobs:
         run: |
           eval "$(bundle outdated rubocop rubocop-performance |
           grep rubocop |
-          awk '{print "echo \"::set-output name="$1"_OLD::"$2"\"; echo \"::set-output name="$1"_NEW::"$3"\";"}' - )";
+          awk '{print "echo \"::set-output name="$1"_OLD::"$2"\"; echo \"::set-output name="$1"_NEW::"$3"\";"}' - )"
       - name: Update Changelog
         run: |
           eval "$(bundle outdated rubocop rubocop-performance |
           grep rubocop |
-          awk '{print "sed -i \"2i* Update "$1" from "$2" to ["$3"](https://github.com/rubocop/"$1"/releases/tag/v"$3")\" CHANGELOG.md"}' - )";
+          awk '{print "sed -i \"2i* Update "$1" from "$2" to ["$3"](https://github.com/rubocop/"$1"/releases/tag/v"$3")\" CHANGELOG.md"}' - )"
           sed -i '2i\\n## Unreleased\n' CHANGELOG.md;
       - name: Update Gemspec
         run: |
